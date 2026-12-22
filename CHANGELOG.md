@@ -14,6 +14,7 @@
 - README rewritten: English by default, Italian translation in `README.it.md`, brand icon, restored automation examples
 - CI now runs the whole `tests/` directory (six test files were missing from the explicit list) and the coverage gate is raised from 83% to 99%; coverage is back at 100% (4127/4127 statements, 1085 tests)
 - `manifest.json` documentation and issue tracker URLs point to this repository
+- Hassfest fixes: `aiohttp` removed from the manifest requirements (it is provided by Home Assistant) and the brand icon resized to 256x256
 
 ## 1.5.1
 

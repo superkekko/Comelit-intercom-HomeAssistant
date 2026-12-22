@@ -2,7 +2,7 @@
 
 Source of truth for fixes that came out of the quality audit. Linked from rows in `memory/comelit_man_audit.md`.
 
-**Last updated:** 2026-12-22 (Sweep 7 at v1.5.2 + pre-release fixes — BL-039, 041, 043, 044, 045 done)
+**Last updated:** 2026-12-22 (Sweep 7 + pre-release fixes + CI findings — BL-047 added)
 
 ---
 
@@ -74,6 +74,7 @@ Severity, Gate, Effort are set/refined during Sweep 5 triage. At Sweep 0 they re
 | BL-044 | `manifest.json` `documentation` and `issue_tracker` point to `superkekko/comelit-man-updated`, not to this repo (`superkekko/Comelit-intercom-HomeAssistant`); the README fork link had the same name (corrected in the README rewrite). Check whether the old name redirects, then update. | Low | none | `custom_components/comelit_man/manifest.json` | NO | S | Done (2026-12-22) — documentation and issue_tracker URLs updated | beyond:F |
 | BL-045 | CLAUDE.md drift: paths under `/home/ataraxia/...`, repo URL `mnestrud/comelit-man`, min HA `2026.1.0` (hacs.json says 2026.2.3), tier and coverage claims at v1.5.0/100%, and the local-test advice. Without pytest-homeassistant-custom-component about 13 tests fail (no event loop) and 11 error (`socket_enabled` fixture missing); with it the 2 `test_video_flow_integration.py` tests are blocked by pytest-socket. | Low | none | `CLAUDE.md` | NO | S | Done (2026-12-22) — CLAUDE.md refreshed | docs hygiene |
 | BL-046 | Publish a GitHub release for v1.5.2 on this fork (the releases list was empty on 2026-12-21; `release.yml` already builds `comelit_man.zip` on publish) and add the missing `hacs` and `homeassistant` repo topics. Release note drafted in chat 2026-12-21. | Medium | none | (process / repo settings) | NO | S | Half done (2026-12-22) — release is the owner's step; the `hacs` and `homeassistant` topics must be added in GitHub settings (API write refused from the session) | beyond:F |
+| BL-047 | Enable Issues on the GitHub repository (Settings → General → Features). The HACS Validation check `issues enabled` fails on forks until then, and `manifest.json` `issue_tracker` points to `/issues`. The session proxy refuses repository settings writes. | Medium | none | (GitHub settings) | NO | S | Open — owner action before the release | beyond:F |
 
 ---
 
