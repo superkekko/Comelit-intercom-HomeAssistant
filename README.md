@@ -1,34 +1,46 @@
-﻿# Comelit Man
+﻿<p align="center">
+  <img src="custom_components/comelit_man/brand/icon.png" alt="Comelit Man icon" width="128" height="128">
+</p>
 
-Home Assistant custom component for the **Comelit 6701W / 6741W** WiFi video intercom. Communicates via the ICONA Bridge TCP protocol — no cloud required.
+<h1 align="center">Comelit Man</h1>
 
-> **About this fork.** This repository ([superkekko/comelit-man-updated](https://github.com/superkekko/comelit-man-updated)) is a fork of [mnestrud/comelit-man](https://github.com/mnestrud/comelit-man), itself a fork of [antoiba86/hass-comelit-intercom-local](https://github.com/antoiba86/hass-comelit-intercom-local). Version **1.5.2** fixes missed doorbell rings and black ring snapshots, verified on a real 6741W (see [What's different in this fork](#whats-different-in-this-fork)).
+<p align="center">
+  <strong>English</strong> · <a href="README.it.md">Italiano</a>
+</p>
+
+<p align="center">
+  <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=superkekko&repository=Comelit-intercom-HomeAssistant&category=integration"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open your Home Assistant instance and open this repository inside HACS."></a>
+</p>
+
+Home Assistant custom component for the **Comelit 6701W / 6741W** WiFi video intercom. It talks to the device over the ICONA Bridge TCP protocol on your local network: **no cloud required**.
+
+> **About this fork.** This repository ([superkekko/Comelit-intercom-HomeAssistant](https://github.com/superkekko/Comelit-intercom-HomeAssistant)) is a fork of [mnestrud/comelit-man](https://github.com/mnestrud/comelit-man), itself a fork of [antoiba86/hass-comelit-intercom-local](https://github.com/antoiba86/hass-comelit-intercom-local). Version **1.5.2** fixes missed doorbell rings and black ring snapshots, verified on a real 6741W (see [What's different in this fork](#whats-different-in-this-fork)).
 
 ## Features
 
-- **Remote door opening** — open doors/gates from Home Assistant
-- **Live intercom video** — view the door camera stream directly in HA dashboards via local RTSP + WebRTC
-- **Two-way audio** — hear the entrance and talk back from the doorbell card (mic requires an HTTPS origin — see below)
-- **Doorbell events** — automations trigger on ring, missed call, or door opened; passive inbound video starts on ring without answering (other stations keep ringing until you do)
-- **Answer-station card** — built-in WebRTC player using HA's native signaling; works on the local URL and remotely via Nabu Casa TURN
-- **Last-ring snapshot** — image entity holding the best JPEG from the first seconds of each ring's video (never the black first frame)
-- **100% local** — all call handling stays on your LAN; the cloud is only involved when you view remotely
+- **Remote door opening**: open doors and gates from Home Assistant
+- **Live intercom video**: view the door camera stream in HA dashboards via local RTSP + WebRTC
+- **Two-way audio**: hear the entrance and talk back from the doorbell card (the microphone requires an HTTPS origin, see [Two-way audio](#two-way-audio--microphone))
+- **Doorbell events**: automations trigger on ring, missed call or door opened; passive inbound video starts on ring without answering (other stations keep ringing until you do)
+- **Answer-station card**: built-in WebRTC player using HA's native signaling; works on the local URL and remotely via Nabu Casa TURN
+- **Last-ring snapshot**: image entity holding the best JPEG from the first seconds of each ring's video (never the black first frame)
+- **100% local**: all call handling stays on your LAN; the cloud is only involved when you view remotely
 
 ## What's different in this fork
 
 Changes in **1.5.2** on top of upstream 1.5.1:
 
 - **Ring is reported immediately.** `event.*_doorbell` fires `ring` (and `binary_sensor.*_ringing` turns on) the moment the intercom signals the call, instead of after the passive video session is up (~4 s). Rings are no longer lost if video fails to start; duplicates within 5 s are suppressed.
-- **No more black "Last Ring Snapshot".** The first decoded frame of a call is pure black. The snapshot is now picked from the first ~2.5 s of video by contrast/brightness score, and black frames are never published while sampling — so an automation waiting for the image to change is not triggered by a black frame.
+- **No more black "Last Ring Snapshot".** The first decoded frame of a call is pure black. The snapshot is now picked from the first ~2.5 s of video by contrast/brightness score, and black frames are never published while sampling, so an automation waiting for the image to change is not triggered by a black frame.
 - **No more silent registration loss.** After many idle hours the intercom could stop delivering ring events even though the TCP link looked healthy. While idle, the connection and CTPP registration are now refreshed every 15 minutes (skipped during a call or video session), and reconnects are serialized.
 
 Full details in [CHANGELOG.md](CHANGELOG.md).
 
 ## Requirements
 
-- Comelit 6701W / 6741W (or compatible ICONA Bridge device)
-- Device accessible on your local network
-- Home Assistant 2026.2.3+
+- Comelit 6701W / 6741W (or a compatible ICONA Bridge device)
+- Device reachable on your local network
+- Home Assistant 2026.2.3 or newer
 
 ## Supported devices
 
@@ -36,10 +48,11 @@ Full details in [CHANGELOG.md](CHANGELOG.md).
 
 | Device | Firmware | Notes |
 |--------|----------|-------|
-| Comelit 6701W | 2.x | All features — door open, video, doorbell events |
-| Comelit 6741W | — | Doorbell ring events, last-ring snapshot, live video, Answer (verified with this fork's 1.5.2) |
+| Comelit 6701W | 2.x | All features: door open, video, doorbell events |
+| Comelit 6741W | n/a | Doorbell ring events, last-ring snapshot, live video, Answer (verified with this fork's 1.5.2) |
 
 **Likely compatible (same ICONA Bridge protocol):**
+
 - Other Comelit WiFi video door panels using the ICONA Bridge protocol on port 64100
 - Compatibility is not guaranteed for devices with different firmware lines
 
@@ -47,9 +60,9 @@ The integration communicates via the **ICONA Bridge TCP protocol** on port 64100
 
 ## Installation
 
-### HACS (Recommended)
+### HACS (recommended)
 
-1. Add this repository as a custom repository in HACS
+1. Add this repository as a custom repository in HACS (category: *Integration*), or use the button at the top of this page
 2. Install **Comelit Man**
 3. Restart Home Assistant
 
@@ -63,75 +76,56 @@ The integration communicates via the **ICONA Bridge TCP protocol** on port 64100
 1. Go to **Settings → Devices & Services → Add Integration**
 2. Search for **Comelit Man**
 3. Enter your device IP and either:
-   - Your device password (token will be extracted automatically), or
-   - A pre-extracted 32-character hex token
+   - your device password (the token is extracted automatically), or
+   - a pre-extracted 32-character hex token
 
-**Create a dedicated user (recommended).** Tick *Create a dedicated user on the
-device* and Home Assistant will provision its own account on the intercom and
-mint its own token, instead of reusing one that already belongs to a phone.
-This matters: the intercom allows only one listener per identity, so sharing a
-token with the Comelit app makes the two kick each other off. Requires a free
-user slot on the device (the wall monitor's slot is never touched).
+**Create a dedicated user (recommended).** Tick *Create a dedicated user on the device* and Home Assistant will provision its own account on the intercom and mint its own token, instead of reusing one that already belongs to a phone. This matters: the intercom allows only one listener per identity, so sharing a token with the Comelit app makes the two kick each other off. It requires a free user slot on the device (the wall monitor's slot is never touched).
 
 ### Notification settings
 
-After setup, you can configure the integration via **Settings → Integrations → Comelit Man → Configure**:
+After setup, open **Settings → Devices & Services → Comelit Man → Configure**:
 
 | Option | Default | Description |
 |--------|---------|-------------|
-| Enable notifications | On | Receive doorbell ring and door events. Disable if you only need video and door control, or to troubleshoot the notification connection. |
+| Enable notifications | On | Receive doorbell ring and door events. Disable it if you only need video and door control, or to troubleshoot the notification connection. |
 
 Changing this setting reloads the integration automatically.
 
 ## Known limitations
 
-- **Single concurrent video session** — only one video stream can be active at a time. Starting a second session stops the first.
-- **WiFi sleep** — unless the intercom's always-on WiFi DIP switch is enabled, it may disconnect from WiFi when idle. Wake it physically (ring the bell, or press a button) before testing network connectivity. The integration reconnects automatically once the device wakes. Enabling always-on WiFi is recommended for reliable ring notifications.
-- **No cloud** — requires direct LAN access to the device. Remote access via VPN or a reverse proxy is your responsibility.
-- **Fixed RTSP port** — the integration uses a fixed RTSP port (8557). If another process is using that port at HA startup, the video feed will not work. Change the port in HA configuration or free up 8557.
-- **Door open timing** — when video is active, pressing a door button opens the door then stops video after 10 seconds. This matches the Android app's behavior.
-
-## Removing the integration
-
-1. Go to **Settings → Devices & Services**
-2. Find **Comelit Man** and open it
-3. Click the three-dot menu → **Delete**
-4. Confirm deletion
-5. Restart Home Assistant
-
-The integration does not persist any state outside the config entry, so no manual cleanup is needed. The device's push-channel registration will lapse naturally once the keepalive probes stop.
+- **Single concurrent video session**: only one video stream can be active at a time. Starting a second session stops the first.
+- **WiFi sleep**: unless the intercom's always-on WiFi DIP switch is enabled, it may disconnect from WiFi when idle. Wake it physically (ring the bell or press a button) before testing network connectivity. The integration reconnects automatically once the device wakes. Enabling always-on WiFi is recommended for reliable ring notifications.
+- **No cloud**: requires direct LAN access to the device. Remote access via VPN or a reverse proxy is your responsibility.
+- **Fixed RTSP port**: the integration uses a fixed RTSP port (8557). If another process is using that port at HA startup, the video feed will not work. Free up port 8557 or reassign the other service.
+- **Door open timing**: when video is active, pressing a door button opens the door and then stops video after 10 seconds. This matches the Android app's behavior.
 
 ## Entities
 
 | Entity | Description |
 |--------|-------------|
-| `button.comelit_intercom_<door_name>` | Press to open a door or gate (e.g., `button.comelit_intercom_actuator`) |
+| `button.comelit_intercom_<door_name>` | Press to open a door or gate (e.g. `button.comelit_intercom_actuator`) |
 | `button.comelit_intercom_start_video_feed` | Manually start the intercom video call |
 | `button.comelit_intercom_stop_video_feed` | Stop the active video call |
+| `button.comelit_intercom_answer_doorbell` | Start two-way audio on an active inbound call |
 | `camera.comelit_intercom_live_feed` | Live video stream from the door panel via local RTSP |
 | `camera.comelit_intercom_<name>` | RTSP stream from each additional configured camera |
-| `event.comelit_intercom_doorbell` | Fires `ring`, `missed_call`, and `door_opened` events for automations |
-| `button.comelit_intercom_answer_doorbell` | Start two-way audio on an active inbound call |
+| `event.comelit_intercom_doorbell` | Fires `ring`, `missed_call` and `door_opened` events for automations |
 | `image.comelit_intercom_last_ring_snapshot` | Best JPEG from the first seconds of the last ring's video; its state changes when a usable frame is captured |
 | `lock.comelit_intercom_<door_name>` | Same relay as the door button, with lock semantics for HomeKit/voice |
 | `binary_sensor.comelit_intercom_ringing` | On for 30 s after a ring (use it as an automation trigger with `to: "on"`) |
-| `binary_sensor.comelit_intercom_connectivity` | Diagnostic — connection health |
+| `binary_sensor.comelit_intercom_connectivity` | Diagnostic: connection health |
 | `sensor.comelit_intercom_last_ring` | Timestamp of the most recent ring (survives restarts) |
 | `sensor.comelit_intercom_ring_count` | Cumulative ring count (survives restarts) |
 
-Systems with more than one call origin also get a doorbell event entity per
-origin, created the first time that origin rings (a floor door appears as
-"Floor call"). Doors are exposed **both** as buttons and as locks — the buttons
-carry the stop-video-after-open behaviour and existing automations; the locks
-exist for HomeKit, voice assistants, and the lock card.
+Systems with more than one call origin also get a doorbell event entity per origin, created the first time that origin rings (a floor door appears as "Floor call"). Doors are exposed **both** as buttons and as locks: the buttons carry the stop-video-after-open behavior and existing automations; the locks exist for HomeKit, voice assistants and the lock card.
 
 `missed_call` fires when a ring's passive video session ends without the Answer button being pressed (~2 minutes after the ring), or immediately if inbound video fails to start.
 
-### Lovelace Cards
+## Lovelace cards
 
-Two custom cards are automatically registered on startup — both are optional.
+Two custom cards are registered automatically on startup. Both are optional.
 
-**Intercom camera card** — snapshot with play button overlay; click to start video, stops on navigation away:
+**Intercom camera card**: snapshot with a play button overlay; click to start video, it stops when you navigate away.
 
 ```yaml
 type: custom:comelit-intercom-card
@@ -140,7 +134,7 @@ start_entity: button.comelit_intercom_start_video_feed  # optional
 stop_entity: button.comelit_intercom_stop_video_feed
 ```
 
-**Doorbell answer-station card** — a complete answer surface with a built-in WebRTC player. Video and entrance audio play through HA's native WebRTC signaling (`camera/webrtc/*` over the authenticated websocket), so it works identically on your local URL and remotely — ICE configuration, including Nabu Casa TURN when subscribed, comes from HA:
+**Doorbell answer-station card**: a complete answer surface with a built-in WebRTC player. Video and entrance audio play through HA's native WebRTC signaling (`camera/webrtc/*` over the authenticated websocket), so it works identically on your local URL and remotely. ICE configuration, including Nabu Casa TURN when subscribed, comes from HA.
 
 ```yaml
 type: custom:comelit-doorbell-card
@@ -148,24 +142,26 @@ doorbell_entity: event.comelit_intercom_doorbell
 camera_entity: camera.comelit_intercom_live_feed
 answer_entity: button.comelit_intercom_answer_doorbell
 stop_entity: button.comelit_intercom_stop_video_feed
-door_entity: button.comelit_intercom_entrance_lock  # optional — a button or lock entity
-dismiss_after: 30  # optional, default 30s
+door_entity: button.comelit_intercom_entrance_lock  # optional, a button or lock entity
+dismiss_after: 30  # optional, default 30 s
 ```
 
 States: **Idle** (thumbnail + doorbell badge) → **Ringing** (live video muted + Answer / Open Door / Dismiss) → **Answered** (video + entrance audio, mic chip, hang-up).
 
-**Two-way audio / microphone:** browsers only allow microphone capture on a secure (HTTPS) origin — this is a Chromium rule with no workaround, and it applies inside the companion app too. In practice:
+### Two-way audio / microphone
+
+Browsers only allow microphone capture on a secure (HTTPS) origin. This is a Chromium rule with no workaround, and it applies inside the companion app too. In practice:
 
 | Connection | See + hear | Talk back |
 |---|---|---|
-| Local `http://` URL | ✅ | ❌ — the card shows "mic needs HTTPS" |
-| HTTPS (Nabu Casa remote, or local TLS) | ✅ | ✅ — tap the mic chip after Answer |
+| Local `http://` URL | ✅ | ❌ (the card shows "mic needs HTTPS") |
+| HTTPS (Nabu Casa remote, or local TLS) | ✅ | ✅ (tap the mic chip after Answer) |
 
-Pressing **Answer** unmutes entrance audio, tells the device to open its audio channel, and (on HTTPS) starts transmitting your mic. Latency for talk-back is bounded to well under a second.
+Pressing **Answer** unmutes entrance audio, tells the device to open its audio channel and, on HTTPS, starts transmitting your mic. Talk-back latency is well under a second.
 
-### Doorbell Notifications
+## Automation examples
 
-When someone rings the doorbell, `event.comelit_intercom_doorbell` fires a `ring` event. Video starts automatically as a **passive** viewer — the call is not answered and other intercom stations keep ringing until you press Answer. Video sessions end on their own when nobody is watching. Use automations to send notifications, open the door, or take snapshots.
+When someone rings the doorbell, `event.comelit_intercom_doorbell` fires a `ring` event. Video starts automatically as a **passive** viewer: the call is not answered and other intercom stations keep ringing until you press Answer. Video sessions end on their own when nobody is watching. Use automations to send notifications, open the door or take snapshots.
 
 **Basic notification:**
 
@@ -184,7 +180,7 @@ actions:
       message: "Someone is at the door!"
 ```
 
-**Notification with action button to open the camera view:**
+**Notification with an action button that opens the camera view:**
 
 ```yaml
 alias: "Doorbell ring with camera shortcut"
@@ -208,7 +204,7 @@ actions:
 
 **Photo of the visitor in a Telegram message (waits for a real frame):**
 
-The snapshot image entity updates a moment after the ring, once a non-black frame has been captured, so wait for it before sending. Falls back to a text-only alert if no new frame arrives:
+The snapshot image entity updates a moment after the ring, once a non-black frame has been captured, so wait for it before sending. If no new frame arrives, the automation falls back to a text-only alert.
 
 ```yaml
 alias: "Doorbell — Telegram with photo"
@@ -244,9 +240,7 @@ actions:
 
 The target folder must be allowed in HA's `allowlist_external_dirs` / media dirs.
 
-**Auto-start video on ring (opt-in):**
-
-If you want the video to start automatically when the doorbell rings:
+**Start the video feed on ring (opt-in):**
 
 ```yaml
 alias: "Doorbell ring — notify and start video"
@@ -266,21 +260,23 @@ actions:
       entity_id: button.comelit_intercom_start_video_feed
 ```
 
-## Data update mechanism
+## How it works
+
+### Data update mechanism
 
 The integration uses a **push-first, poll-for-health** model:
 
 | Mechanism | What it does | Frequency |
-|-----------|-------------|-----------|
-| VIP event listener | Receives doorbell ring, missed call, and door-opened events as binary messages on the CTPP channel | Instant (device pushes) |
-| FCM keepalive probe | Re-sends push-info registration every 90 s; device ACKs, keeping the idle TCP connection alive | Every 90 s |
+|-----------|--------------|-----------|
+| VIP event listener | Receives doorbell ring, missed call and door-opened events as binary messages on the CTPP channel | Instant (device pushes) |
+| FCM keepalive probe | Re-sends the push-info registration; the device ACKs, keeping the idle TCP connection alive | Every 90 s |
 | VIP registration refresh | Tears down and re-establishes the connection and CTPP registration while idle, so ring delivery survives long idle periods | Every 15 min (skipped during calls) |
-| Health-check poll | Verifies the TCP connection is still alive; triggers reconnect if not | Every 30 s |
-| TCP disconnect callback | Schedules an immediate health-check when the client detects a TCP drop | Instant (on drop) |
+| Health-check poll | Verifies the TCP connection is still alive; triggers a reconnect if not | Every 30 s |
+| TCP disconnect callback | Schedules an immediate health check when the client detects a TCP drop | Instant (on drop) |
 
 Entity availability mirrors coordinator connectivity: all entities become **unavailable** if the device is unreachable and recover automatically on reconnect.
 
-## Protocol
+### Protocol
 
 The ICONA Bridge protocol runs over raw TCP on port 64100. Every message has an 8-byte header:
 
@@ -289,15 +285,16 @@ The ICONA Bridge protocol runs over raw TCP on port 64100. Every message has an 
 ```
 
 Key operations:
-- **Authentication**: Open UAUT channel → send JSON access request with token → expect code 200
-- **Configuration**: Open UCFG channel → request config → parse doors, cameras, addresses
-- **VIP events**: Persistent CTPP channel — binary messages for doorbell ring, door opened, renewal ACK; replaces FCM-based PUSH for reliable local event delivery
-- **Door open (video active)**: Single `0x1840/0x000D` message on the existing video CTPP channel — PCAP-verified from Android app local traffic capture
-- **Door open (VIP listener active, no video)**: Reuse open CTPP, fire open+confirm directly — no init overhead (~30 ms)
-- **Door open (notifications disabled)**: Open transient CTPP channel → full init → 6-step binary sequence → close
-- **Push channel**: Registers FCM token; also used as a 90s keepalive probe — device ACKs with JSON, preventing false reconnect cycles
 
-Full wire-format reference — framing, channels, CTPP events, call sequences, media transport, audio, and the Home Assistant WebRTC path — is in **[docs/PROTOCOL.md](docs/PROTOCOL.md)**.
+- **Authentication**: open the UAUT channel → send a JSON access request with the token → expect code 200
+- **Configuration**: open the UCFG channel → request config → parse doors, cameras, addresses
+- **VIP events**: persistent CTPP channel with binary messages for doorbell ring, door opened and renewal ACK; replaces FCM-based PUSH for reliable local event delivery
+- **Door open (video active)**: single `0x1840/0x000D` message on the existing video CTPP channel, PCAP-verified from an Android app local traffic capture
+- **Door open (VIP listener active, no video)**: reuse the open CTPP channel and fire open + confirm directly, with no init overhead (~30 ms)
+- **Door open (notifications disabled)**: open a transient CTPP channel → full init → 6-step binary sequence → close
+- **Push channel**: registers the FCM token; also used as a 90 s keepalive probe, where the device ACKs with JSON, preventing false reconnect cycles
+
+The full wire-format reference (framing, channels, CTPP events, call sequences, media transport, audio and the Home Assistant WebRTC path) is in **[docs/PROTOCOL.md](docs/PROTOCOL.md)**.
 
 ## Troubleshooting
 
@@ -312,70 +309,91 @@ logger:
     custom_components.comelit_man: debug
 ```
 
-Then restart HA. Debug logs include TCP connection events, channel opens, keepalive probes, VIP events, and video session lifecycle.
+Then restart HA. Debug logs include TCP connection events, channel opens, keepalive probes, VIP events and the video session lifecycle.
 
 ### Common problems
 
 **"Cannot connect" during setup**
+
 - Confirm the device is awake (ping it, or physically interact with it)
 - Verify the IP address and that port 64100 is reachable (`telnet <ip> 64100`)
-- Check your router's firewall isn't blocking local LAN traffic
+- Check that your router's firewall isn't blocking local LAN traffic
 
 **Authentication failed**
+
 - If using a password, confirm it matches the device web interface password (default: `comelit`)
 - Re-extract the token via the web interface: `http://<device-ip>:8080`
-- After a firmware update, the token may change — delete and re-add the integration
+- After a firmware update the token may change: delete and re-add the integration
 
 **Video doesn't start**
+
 - Ensure no other app is using the ICONA Bridge (the device accepts only one TCP client at a time)
-- Check HA logs for CTPP negotiation errors
-- Port 8557 conflict: check if another process is using it (`netstat -an | grep 8557`)
+- Check the HA logs for CTPP negotiation errors
+- Port 8557 conflict: check whether another process is using it (`netstat -an | grep 8557`)
 
 **Doorbell events not firing**
-- Enable notifications in **Settings → Integrations → Comelit Man → Configure**
-- The VIP listener requires an active CTPP channel; check logs for "Failed to start VIP event listener"
+
+- Enable notifications in **Settings → Devices & Services → Comelit Man → Configure**
+- The VIP listener requires an active CTPP channel; check the logs for "Failed to start VIP event listener"
 
 **Entities show as unavailable**
+
 - The integration is reconnecting to the device; wait 30–60 s
-- If it stays unavailable, check the device is on the network and debug logs for reconnect errors
+- If it stays unavailable, check that the device is on the network and look at the debug logs for reconnect errors
+
+## Removing the integration
+
+1. Go to **Settings → Devices & Services**
+2. Find **Comelit Man** and open it
+3. Click the three-dot menu → **Delete**
+4. Confirm deletion
+5. Restart Home Assistant
+
+The integration does not persist any state outside the config entry, so no manual cleanup is needed. The device's push-channel registration lapses naturally once the keepalive probes stop.
 
 ## Changelog
 
 Full history: [CHANGELOG.md](CHANGELOG.md). Recent highlights:
 
 ### 1.5.2
-- **Ring event fires immediately** — no longer gated behind passive video start; duplicates within 5 s suppressed
-- **Last Ring Snapshot no longer black** — best frame chosen from the first ~2.5 s of video
-- **Missed rings after long idle fixed** — idle VIP registration refresh every 15 min; reconnects serialized
+
+- **Ring event fires immediately**: no longer gated behind the passive video start; duplicates within 5 s suppressed
+- **Last Ring Snapshot no longer black**: best frame chosen from the first ~2.5 s of video
+- **Missed rings after long idle fixed**: idle VIP registration refresh every 15 min; reconnects serialized
 
 ### 1.5.0
-- **Dedicated device user** — opt-in during setup: the integration creates its own account on the intercom and mints its own token, so Home Assistant and the Comelit app no longer kick each other off a shared identity
-- **Lock entities, ring sensors, per-caller doorbell entities** — doors are also locks (HomeKit/voice), last-ring + ring-count sensors restore across restarts, and each call origin gets its own event entity
-- **Broader device support** — apartment-block numeric addresses, kit-mode dropped prefixes, floor-call origin tag
-- **Fixed token auto-extraction** — the backup scan matched `facerecognitionusers.cfg` instead of `users.cfg`, breaking setup with a blank token field
+
+- **Dedicated device user**: opt-in during setup, the integration creates its own account on the intercom and mints its own token, so Home Assistant and the Comelit app no longer kick each other off a shared identity
+- **Lock entities, ring sensors, per-caller doorbell entities**: doors are also locks (HomeKit/voice), last-ring and ring-count sensors restore across restarts, and each call origin gets its own event entity
+- **Broader device support**: apartment-block numeric addresses, kit-mode dropped prefixes, floor-call origin tag
+- **Fixed token auto-extraction**: the backup scan matched `facerecognitionusers.cfg` instead of `users.cfg`, breaking setup with a blank token field
 
 ### 1.4.0
-- **Two-way audio validated end-to-end** — talk-back from the doorbell card to the entrance speaker, with transport-matched mic TX, 20 ms re-chunking, and PCMU→PCMA conversion
-- **Doorbell card is a full answer station** — built-in WebRTC player over HA's native signaling; works locally and remotely (Nabu Casa TURN); mic on HTTPS origins
+
+- **Two-way audio validated end to end**: talk-back from the doorbell card to the entrance speaker, with transport-matched mic TX, 20 ms re-chunking and PCMU→PCMA conversion
+- **Doorbell card is a full answer station**: built-in WebRTC player over HA's native signaling; works locally and remotely (Nabu Casa TURN); mic on HTTPS origins
 - **Rings during an active call fire events; real missed-call detection; video ends when nobody is watching**
 
 ### 1.2.0 and earlier
-- 1.2.0 — inbound video auto-starts on ring; audio sender wired to the answer flow
-- 1.1.x — inbound call answer, `ring` standard event type, go2rtc backchannel groundwork
-- 1.0.x — first stable release; quality-scale hardening, strict typing, coverage
-- 0.1.4 — **breaking:** entity IDs derive from the integration title (see [CHANGELOG.md](CHANGELOG.md#014) if upgrading from pre-1.0)
+
+- 1.2.0: inbound video auto-starts on ring; audio sender wired to the answer flow
+- 1.1.x: inbound call answer, `ring` standard event type, go2rtc backchannel groundwork
+- 1.0.x: first stable release; quality-scale hardening, strict typing, coverage
+- 0.1.4: **breaking**, entity IDs derive from the integration title (see [CHANGELOG.md](CHANGELOG.md#014) if upgrading from pre-1.0)
 
 ## Acknowledgments
 
 This project builds on the work of:
-- [mnestrud/comelit-man](https://github.com/mnestrud/comelit-man) — the integration this fork is based on
-- [antoiba86/hass-comelit-intercom-local](https://github.com/antoiba86/hass-comelit-intercom-local) by antoiba86 — the original integration
+
+- [mnestrud/comelit-man](https://github.com/mnestrud/comelit-man): the integration this fork is based on
+- [antoiba86/hass-comelit-intercom-local](https://github.com/antoiba86/hass-comelit-intercom-local) by antoiba86: the original integration
 
 Protocol knowledge derived from community reverse-engineering efforts:
+
 - [ha-component-comelit-intercom](https://github.com/nicolas-fricke/ha-component-comelit-intercom) by Nicolas Fricke
 - [comelit-client](https://github.com/madchicken/comelit-client) by Pierpaolo Follia
 - [Protocol analysis](https://grdw.nl/2023/01/28/my-intercom-part-1.html) by grdw
 
 ## License
 
-Apache 2.0 — see [LICENSE](LICENSE). Original copyright and attribution of the upstream projects are retained.
+Apache 2.0, see [LICENSE](LICENSE). Original copyright and attribution of the upstream projects are retained.
