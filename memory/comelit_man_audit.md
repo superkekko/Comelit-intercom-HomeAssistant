@@ -1,16 +1,18 @@
 # Comelit Man — Quality Audit
 
-**Last full sweep:** Sweep 6 — 2026-08-28 at v1.5.0 (all 52 tier rules re-verified against code; evidence anchors refreshed). Prior full sweep: Sweep 5 — 2026-05-06 with fix bundles through 2026-05-28.
+**Last full sweep:** Sweep 7 — 2026-12-22 at v1.5.2 (all 52 tier rules re-verified; Beyond-scale E/F/G spot rows refreshed, A/C/D/H and the other ADR rows not re-swept). Prior full sweep: Sweep 6 — 2026-08-28 at v1.5.0.
+
+**Sweep 7 headline (2026-12-22):** tests 1079 passed / 9 skipped in the CI-equivalent environment; coverage **99.9%** (4123/4127 statements, 33 files) — the 4 uncovered statements are all in `coordinator.py` (BL-043). ruff check/format and mypy strict clean, 0 `type: ignore`. Gold `docs-examples` + `docs-use-cases` FAIL→PASS on branch `docs/readme-en-it-and-audit-sweep-7` (README rewritten in EN + IT with a restored Automation examples section, BL-039 Done; effective on merge). `exception-translations` still PARTIAL (BL-040, user-deferred), so **Gold stays NOT MET**. New findings: no GitHub release for v1.5.2 and two HACS topics missing (BL-046); `manifest.json` documentation and issue_tracker URLs point to `superkekko/comelit-man-updated` (BL-044); CLAUDE.md drift and incomplete local-test advice (BL-045). `integration-owner` evidence updated: codeowner is now @superkekko.
 
 **Sweep 6 headline (2026-08-28):** coverage restored to **100%** (4014/4014 stmts, 1064 tests passed / 9 skipped, all 32 source files at 100%); strict typing hardened (0 `type: ignore`, mypy strict clean). Bronze `brands` FAIL→PASS (Core 2026.3 local brand images; `brand/icon.png` present, HACS passes). Two Gold regressions found: `docs-examples` and `docs-use-cases` PASS→FAIL — the automation YAML examples the old rows cited (README.md:91-150) were lost in the 1.x README rewrites; only prose mentions remain. `exception-translations` PASS→PARTIAL — raise sites without translation keys: `auth.py:34`, `door.py:101`, `__init__.py:115-119`, `coordinator.py:928,930`. **All three deferred by user decision 2026-08-28** (BL-039/BL-040). Gold is therefore **NOT MET** at v1.5.0.
 
 **Deprecation sweep 2026-08-28** against the HA developer blog, cross-referenced against the code and the live 2026.8.3 instance. Resolved: config-entry update listener (would have become an error in **2026.12**) → `OptionsFlowWithReload`; `DhcpServiceInfo` canonical import; typed `LOVELACE_DATA` key; `AddConfigEntryEntitiesCallback`; minimum HA declared in `hacs.json`. Already compliant: doorbell `ring` standard event type (deadline **2027.4**, renamed in 1.1.1); all passed deadlines (`async_forward_entry_setups`, `StaticPathConfig`, 2025.6 camera WebRTC migration, Camera/Lock state enums, options-flow and reauth entry linking). **Outstanding:** `DeviceInfo(via_device=…)` → `via_device_id` in `camera.py` (deadline **2027.8**; deferred because `via_device_id` needs a device id not available at entity construction). Not applicable: legacy device tracker, `labs.async_listen`, condition/script callables, `async_initialize_triggers`, service-helper `hass` arg, `show_advanced_options`, manual `entity_id`, remaining device-registry items. The Lovelace card uses no `ha-*` components, so the 2026.4–2026.8 frontend removals do not apply.
 
-**Version at audit:** 1.5.0
-**Tier claim (CLAUDE.md):** Bronze MET; Silver MET; Gold NOT MET (2 docs FAIL + 1 PARTIAL, user-deferred); Platinum MET
-**Tier verdict (audited):** **Bronze MET** (16 PASS / 2 N/A — brands now PASS); **Silver MET** (9 PASS / 1 N/A; coverage 100%); **Gold NOT MET** (16 PASS / 2 FAIL / 1 PARTIAL / 2 N/A — see BL-039/BL-040, user-deferred 2026-08-28); **Platinum MET** (3 PASS); Beyond A-D 13/14 PASS (B still PARTIAL: `video_call.py:521` bare `asyncio.create_task  # noqa: RUF006`); Beyond E 8 PASS / 14 N/A; Beyond F 4 PASS / 1 accepted-FAIL; Beyond G 4 PASS / 1 N/A; Beyond H 2 PASS (spot-checked 2026-08-28, not fully re-swept)
-**Stale rows:** 0 (all tier rows re-verified 2026-08-28). When this becomes ≥1, schedule re-verification of the affected rows.
-**Next review due:** +90 days from 2026-08-28, or on next minor version, whichever first
+**Version at audit:** 1.5.2
+**Tier claim (CLAUDE.md, still reads v1.5.0 / Sweep 6):** Bronze MET; Silver MET; Gold NOT MET (2 docs FAIL + 1 PARTIAL, user-deferred); Platinum MET. Audited tiers below supersede it; CLAUDE.md update is tracked in BL-045.
+**Tier verdict (audited):** **Bronze MET** (16 PASS / 2 N/A); **Silver MET** (9 PASS / 1 N/A; coverage 99.9%); **Gold NOT MET** (18 PASS / 0 FAIL / 1 PARTIAL / 2 N/A — only `exception-translations`, user-deferred, BL-040; docs rules PASS from this branch on merge); **Platinum MET** (3 PASS); Beyond A-D 13/14 PASS (B still PARTIAL: `video_call.py:521` bare `asyncio.create_task  # noqa: RUF006`); Beyond E 8 PASS / 14 N/A; Beyond F 2 PASS / 1 PARTIAL / 1 FAIL / 1 accepted-FAIL; Beyond G 4 PASS / 1 N/A; Beyond H 2 PASS (not re-swept in Sweep 7)
+**Stale rows:** 0 (all tier rows re-verified 2026-12-22; Beyond-scale rows outside E/F/G spot checks keep their earlier dates and are not counted, as in Sweep 6). When this becomes ≥1, schedule re-verification of the affected rows.
+**Next review due:** +90 days from 2026-12-22 (2027-03-22), or on next minor version, whichever first
 **Freshness rule:** any row is `STALE` if `Verified` date > 90 days old OR older than the current `manifest.json` minor version (`1.5.x`).
 
 ---
@@ -40,10 +42,10 @@ Verdict is `MET` only when every rule in the tier is `PASS` or `N/A`.
 
 | Tier | Pass | Fail | Partial | N/A | Stale | Unverified | Total | Verdict |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
-| Bronze   | 16 | 0 | 0 | 2 | 0 | 0 | 18 | MET — `brands` FAIL→PASS 2026-08-28 (local brand images, Core 2026.3) |
-| Silver   | 9 | 0 | 0 | 1 | 0 | 0 | 10 | MET — coverage 100% (4014/4014 stmts, 1064 tests) |
-| Gold     | 16 | 2 | 1 | 2 | 0 | 0 | 21 | **NOT MET** — docs-examples + docs-use-cases FAIL (regressed), exception-translations PARTIAL; all user-deferred 2026-08-28 (BL-039/BL-040) |
-| Platinum | 3 |  0 | 0 | 0 | 0 | 0 |  3 | MET — strict typing: 0 `type: ignore`, mypy strict clean |
+| Bronze   | 16 | 0 | 0 | 2 | 0 | 0 | 18 | MET — re-verified 2026-12-22 at v1.5.2 |
+| Silver   | 9 | 0 | 0 | 1 | 0 | 0 | 10 | MET — coverage 99.9% (4123/4127 stmts), gate 83% |
+| Gold     | 18 | 0 | 1 | 2 | 0 | 0 | 21 | **NOT MET** — only exception-translations PARTIAL (BL-040, user-deferred); docs-examples + docs-use-cases PASS from this branch on merge (BL-039) |
+| Platinum | 3 |  0 | 0 | 0 | 0 | 0 |  3 | MET — strict typing: 0 `type: ignore`, mypy strict clean (33 files) |
 
 Beyond-scale dashboard:
 
@@ -54,7 +56,7 @@ Beyond-scale dashboard:
 | C — Resilience | 4 | 0 | 0 | 0 | 0 | 0 | 4 |
 | D — Logging hygiene | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
 | E — HA ADR compliance | 8 | 0 | 0 | 14 | 0 | 0 | 22 |
-| F — HACS submission | 4 | 0 | 0 | 1 | 0 | 0 | 5 |
+| F — HACS submission | 2 | 2 | 1 | 0 | 0 | 0 | 5 |
 | G — Automated checks | 4 | 0 | 0 | 1 | 0 | 0 | 5 |
 | H — LOCKED-file boundary | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
 
@@ -66,73 +68,73 @@ Rule URL pattern: `https://developers.home-assistant.io/docs/core/integration-qu
 
 | Rule | Status | Evidence (path:line / SHA) | Verified | Action (BL-NNN) |
 |---|---|---|---|---|
-| action-setup | N/A | No service actions. `grep async_register custom_components/` → only static-path registration; integration exposes entities only (7 platforms). | 2026-08-28 | — |
-| appropriate-polling | PASS | `iot_class: local_push` (manifest). Coordinator 30 s poll is a connection health-check only; events arrive via `VipEventListener` on CTPP. | 2026-08-28 | — |
-| brands | PASS | Core 2026.3 allows custom integrations to ship brand images locally. `custom_components/comelit_man/brand/icon.png` present; HACS brands validation passes in CI. Optional polish: add `logo.png` + `dark_`/`@2x` variants. Was accepted-FAIL 2026-05-06→2026-08-28. | 2026-08-28 | BL-014 closed |
-| common-modules | PASS | `entity.py` `ComelitEntity(CoordinatorEntity)` with `_attr_has_entity_name = True` (entity.py:15) + `device_info`; used by all 7 platform files (binary_sensor, button, camera, event, image, lock, sensor). | 2026-08-28 | — |
-| config-flow | PASS | `manifest.json` `"config_flow": true`; `ComelitLocalConfigFlow.async_step_user`; options flow `ComelitLocalOptionsFlow(OptionsFlowWithReload)` (config_flow.py:321); strings + en.json mirror verified identical. | 2026-08-28 | — |
-| config-flow-test-coverage | PASS | config_flow.py at **100%** coverage (restored commit 0c7a854 after provisioning branch gap; verified in Sweep 6 full run). | 2026-08-28 | — |
-| dependency-transparency | PASS | `"requirements": ["aiohttp>=3.9,<4", "av>=12.0.0"]`. `av` upper bound deliberately removed (c621108) to allow HA's bundled av≥16. | 2026-08-28 | — |
-| docs-actions | N/A | No service actions exist (cross-link to `action-setup`). | 2026-08-28 | — |
-| docs-high-level-description | PASS | `README.md:1-13` product overview + feature bullets (incl. two-way audio, passive inbound video, locks). | 2026-08-28 | — |
-| docs-installation-instructions | PASS | `README.md:35-47` Installation (HACS + manual), `README.md:15-19` Requirements, `README.md:48+` Configuration. | 2026-08-28 | — |
-| docs-removal-instructions | PASS | `README.md:81` "Removing the integration" section. | 2026-08-28 | — |
-| entity-event-setup | PASS | Push callbacks registered in `async_added_to_hass` via `async_on_remove`/explicit removal across event.py, camera.py, binary_sensor.py, image.py, sensor.py; verified by 100%-coverage lifecycle tests. | 2026-08-28 | — |
-| entity-unique-id | PASS | `_attr_unique_id` on every entity: button ×4, camera ×2, event ×2 (incl. per-caller `_doorbell_{caller}`), binary_sensor ×2, sensor ×2, lock ×1, image ×1 (grep-verified counts). | 2026-08-28 | — |
-| has-entity-name | PASS | `_attr_has_entity_name = True` once in `entity.py:15`, inherited by all entities. | 2026-08-28 | — |
-| runtime-data | PASS | `entry.runtime_data = coordinator` (`__init__.py`); `ComelitLocalConfigEntry` type alias; coordinator narrows `config_entry: ComelitLocalConfigEntry` (strict-typing commit 3203686). | 2026-08-28 | — |
-| test-before-configure | PASS | `config_flow.py` connects + authenticates (or auto-extracts token / provisions dedicated user) before `async_create_entry`; failures map to `invalid_auth`/`cannot_connect`. | 2026-08-28 | — |
-| test-before-setup | PASS | `__init__.py:113-119` wraps `coordinator.async_setup()` → `ConfigEntryAuthFailed` / `ConfigEntryNotReady`. | 2026-08-28 | — |
-| unique-config-entry | PASS | `async_set_unique_id(host)` + `_abort_if_unique_id_configured()`; DHCP path uses MAC. | 2026-08-28 | — |
+| action-setup | N/A | No service actions. `grep async_register custom_components/` → only static-path registration; integration exposes entities only (7 platforms). | 2026-12-22 | — |
+| appropriate-polling | PASS | `iot_class: local_push` (manifest). Coordinator 30 s poll is a connection health-check only; events arrive via `VipEventListener` on CTPP. | 2026-12-22 | — |
+| brands | PASS | Core 2026.3 allows custom integrations to ship brand images locally. `custom_components/comelit_man/brand/icon.png` present (201x201 PNG) and now also used in the README header (EN + IT); HACS brands validation is part of CI. Optional polish: add `logo.png` + `dark_`/`@2x` variants. | 2026-12-22 | BL-014 closed |
+| common-modules | PASS | `entity.py` `ComelitEntity(CoordinatorEntity)` with `_attr_has_entity_name = True` (entity.py:15) + `device_info`; used by all 7 platform files (binary_sensor, button, camera, event, image, lock, sensor). | 2026-12-22 | — |
+| config-flow | PASS | `manifest.json` `"config_flow": true`; `ComelitLocalConfigFlow.async_step_user`; options flow `ComelitLocalOptionsFlow(OptionsFlowWithReload)` (config_flow.py:321); strings + en.json mirror verified identical. | 2026-12-22 | — |
+| config-flow-test-coverage | PASS | config_flow.py at **100%** coverage (restored commit 0c7a854 after provisioning branch gap; verified in Sweep 6 full run). | 2026-12-22 | — |
+| dependency-transparency | PASS | `"requirements": ["aiohttp>=3.9,<4", "av>=12.0.0"]`. `av` upper bound deliberately removed (c621108) to allow HA's bundled av≥16. | 2026-12-22 | — |
+| docs-actions | N/A | No service actions exist (cross-link to `action-setup`). | 2026-12-22 | — |
+| docs-high-level-description | PASS | `README.md` (and `README.it.md`): overview paragraph + Features section (remote door opening, live video, two-way audio, doorbell events, answer-station card, last-ring snapshot, 100% local). | 2026-12-22 | — |
+| docs-installation-instructions | PASS | `README.md` Requirements, Installation (HACS + manual) and Configuration sections; same sections in `README.it.md`. | 2026-12-22 | — |
+| docs-removal-instructions | PASS | `README.md` Removing the integration section (EN + IT). | 2026-12-22 | — |
+| entity-event-setup | PASS | Push callbacks registered in `async_added_to_hass` via `async_on_remove`/explicit removal across event.py, camera.py, binary_sensor.py, image.py, sensor.py; verified by 100%-coverage lifecycle tests. | 2026-12-22 | — |
+| entity-unique-id | PASS | `_attr_unique_id` on every entity: button ×4, camera ×2, event ×2 (incl. per-caller `_doorbell_{caller}`), binary_sensor ×2, sensor ×2, lock ×1, image ×1 (grep-verified counts). | 2026-12-22 | — |
+| has-entity-name | PASS | `_attr_has_entity_name = True` once in `entity.py:15`, inherited by all entities. | 2026-12-22 | — |
+| runtime-data | PASS | `entry.runtime_data = coordinator` (`__init__.py`); `ComelitLocalConfigEntry` type alias; coordinator narrows `config_entry: ComelitLocalConfigEntry` (strict-typing commit 3203686). | 2026-12-22 | — |
+| test-before-configure | PASS | `config_flow.py` connects + authenticates (or auto-extracts token / provisions dedicated user) before `async_create_entry`; failures map to `invalid_auth`/`cannot_connect`. | 2026-12-22 | — |
+| test-before-setup | PASS | `__init__.py:113-119` wraps `coordinator.async_setup()` → `ConfigEntryAuthFailed` / `ConfigEntryNotReady`. | 2026-12-22 | — |
+| unique-config-entry | PASS | `async_set_unique_id(host)` + `_abort_if_unique_id_configured()`; DHCP path uses MAC. | 2026-12-22 | — |
 
 ## Silver Rules
 
 | Rule | Status | Evidence (path:line / SHA) | Verified | Action (BL-NNN) |
 |---|---|---|---|---|
-| action-exceptions | N/A | No service actions (cross-link to bronze:action-setup). | 2026-08-28 | — |
-| config-entry-unloading | PASS | `async_unload_entry` → `async_unload_platforms` + `coordinator.async_shutdown()` (cancels keepalive, video session, VIP listener, RTSP server, client). Options changes reload via `OptionsFlowWithReload`. | 2026-08-28 | — |
-| docs-configuration-parameters | PASS | `README.md:48-71` Configuration + "Notification settings"; strings.json options section. | 2026-08-28 | — |
-| docs-installation-parameters | PASS | Setup fields (host/port/token/password) documented in README Configuration; per-field labels in strings.json. | 2026-08-28 | — |
-| entity-unavailable | PASS | All entities inherit `CoordinatorEntity` availability via `ComelitEntity`. Deliberate exception: `ComelitConnectivitySensor.available` returns `True` always (binary_sensor.py:61-63) — reporting disconnection is its purpose; correct per rule intent. | 2026-08-28 | — |
-| integration-owner | PASS | `manifest.json` `"codeowners": ["@mnestrud"]`. | 2026-08-28 | — |
-| log-when-unavailable | PASS | `_connection_lost` edge-detection in coordinator — disconnect warns once, reconnect informs once. Covered by coordinator tests (100%). | 2026-08-28 | — |
-| parallel-updates | PASS | `PARALLEL_UPDATES = 0` in all 7 platform files (grep-verified: binary_sensor, button, camera, event, image, lock, sensor). | 2026-08-28 | — |
-| reauthentication-flow | PASS | `async_step_reauth` + `async_step_reauth_confirm`; validates against device then `async_update_reload_and_abort`. Config-flow coverage 100%. | 2026-08-28 | — |
-| test-coverage | PASS | **100%** — 4014/4014 statements, all 32 source files at 100%, 1064 passed / 9 skipped (Sweep 6 run 2026-08-28; commits 021e2fd + e55c7d0). CI gate still `--cov-fail-under=83` — raise to 95+ when convenient (BL-041, hygiene). | 2026-08-28 | BL-041 (optional) |
+| action-exceptions | N/A | No service actions (cross-link to bronze:action-setup). | 2026-12-22 | — |
+| config-entry-unloading | PASS | `async_unload_entry` → `async_unload_platforms` + `coordinator.async_shutdown()` (cancels keepalive, video session, VIP listener, RTSP server, client). Options changes reload via `OptionsFlowWithReload`. | 2026-12-22 | — |
+| docs-configuration-parameters | PASS | `README.md` Configuration + Notification settings tables (EN + IT); strings.json options section. | 2026-12-22 | — |
+| docs-installation-parameters | PASS | Setup fields (host/port/token/password) documented in README Configuration; per-field labels in strings.json. | 2026-12-22 | — |
+| entity-unavailable | PASS | All entities inherit `CoordinatorEntity` availability via `ComelitEntity`. Deliberate exception: `ComelitConnectivitySensor.available` returns `True` always (binary_sensor.py:61-63) — reporting disconnection is its purpose; correct per rule intent. | 2026-12-22 | — |
+| integration-owner | PASS | `manifest.json` `"codeowners": ["@superkekko"]` (was @mnestrud until the fork took over) and `.github/CODEOWNERS` (`* @superkekko`). | 2026-12-22 | — |
+| log-when-unavailable | PASS | `_connection_lost` edge-detection in coordinator — disconnect warns once, reconnect informs once. Covered by coordinator tests (100%). | 2026-12-22 | — |
+| parallel-updates | PASS | `PARALLEL_UPDATES` declared in all 7 platform files (grep-verified): `= 0` in binary_sensor, button, camera, event, sensor; `= 1` in image and lock. | 2026-12-22 | — |
+| reauthentication-flow | PASS | `async_step_reauth` + `async_step_reauth_confirm`; validates against device then `async_update_reload_and_abort`. Config-flow coverage 100%. | 2026-12-22 | — |
+| test-coverage | PASS | **99.9%** at v1.5.2: 4123/4127 statements, 33 source files (Sweep 7 run, CI-equivalent env: Python 3.13.18 + pytest-homeassistant-custom-component 0.13.316, data combined with a second run of `tests/test_video_flow_integration.py` without the plugin). CI-style run: 1079 passed / 9 skipped / 2 failed; the 2 failures are the video-flow integration tests blocked by pytest-socket (not in the CI test list, they pass without the plugin). 4 uncovered statements, all in `coordinator.py`: 326 (VIP_REFRESH_INTERVAL guard), 357 (video-session early return in the VIP refresh), 800 (CancelledError in the snapshot sampler), 868 (`last_ring_snapshot` property), all code added in 1.5.1/1.5.2. CI gate still `--cov-fail-under=83`. | 2026-12-22 | BL-041 (optional), BL-043 |
 
 ## Gold Rules
 
 | Rule | Status | Evidence (path:line / SHA) | Verified | Action (BL-NNN) |
 |---|---|---|---|---|
-| devices | PASS | All entities provide `DeviceInfo` via `ComelitEntity.device_info`; additional cameras use `via_device` (2027.8 deprecation deferred, see header). | 2026-08-28 | — |
-| diagnostics | PASS | `diagnostics.py` — config redacted via `async_redact_data`, topology, connection + video state. 100% covered. | 2026-08-28 | — |
-| discovery | PASS | DHCP discovery: `"dhcp": [{"hostname": "icona*"}, {"hostname": "*comelit*"}]`; `async_step_dhcp` sets MAC unique_id (canonical `DhcpServiceInfo` import, dep-sweep 2026-08-28). | 2026-08-28 | — |
-| discovery-update-info | PASS | DHCP re-discovery updates host via `_abort_if_unique_id_configured(updates={CONF_HOST: host})`; MAC unique_id stable across IP changes. | 2026-08-28 | — |
-| docs-data-update | PASS | `README.md:218` "Data update mechanism" — VIP push, keepalive probe, health poll, disconnect callback. | 2026-08-28 | — |
-| docs-examples | **FAIL** | **Regressed.** The automation YAML examples the 2026-05-06 row cited (README.md:91-150) were lost in the 1.x README rewrites — that range is now the Entities table; only prose mentions of automations remain (README.md:10,100,155). **User deferred restoring examples 2026-08-28.** | 2026-08-28 | BL-039 (deferred) |
-| docs-known-limitations | PASS | `README.md:73` "Known limitations". | 2026-08-28 | — |
-| docs-supported-devices | PASS | `README.md:21` "Supported devices" — 6701W confirmed table + ICONA fingerprint. | 2026-08-28 | — |
-| docs-supported-functions | PASS | `README.md:91` Entities table (all 7 platforms incl. locks, sensors, ringing/connectivity) + `README.md:117` Lovelace cards. | 2026-08-28 | — |
-| docs-troubleshooting | PASS | `README.md:250` Troubleshooting — debug logging + common problems. | 2026-08-28 | — |
-| docs-use-cases | **FAIL** | **Regressed** with docs-examples (same lost section). `README.md:153-…` "Doorbell Notifications" describes the ring flow in prose but has no worked use-case examples. **User deferred 2026-08-28.** | 2026-08-28 | BL-039 (deferred) |
-| dynamic-devices | N/A | Fixed physical topology; UCFG fetched at setup + reconnect. | 2026-08-28 | — |
-| entity-category | PASS | DIAGNOSTIC on video start/stop buttons (button.py:100,129) and connectivity sensor (binary_sensor.py:48). Primary entities uncategorized (correct). | 2026-08-28 | — |
-| entity-device-class | PASS | DOORBELL on both event entities (event.py:63,96), CONNECTIVITY + SOUND binary sensors (binary_sensor.py:47,70), TIMESTAMP last-ring sensor (sensor.py:51). Ring-count uses `TOTAL_INCREASING` state class (no applicable device class). | 2026-08-28 | — |
-| entity-disabled-by-default | PASS | `entity_registry_enabled_default = False` on video start/stop buttons; primary entities enabled. | 2026-08-28 | — |
-| entity-translations | PASS | `_attr_translation_key` on every entity class in all 7 platforms (grep-verified); strings.json `entity` section covers button ×4 / camera / image / event / binary_sensor ×2 / lock / sensor ×2; en.json byte-identical mirror. | 2026-08-28 | — |
-| exception-translations | **PARTIAL** | strings.json `exceptions` section exists (door_open_failed, video_call_failed, video_rtpc_not_received) and door.py:63 + video_call.py raise sites use them. **Gaps:** `auth.py:34` `AuthenticationError(f-string)`, `door.py:101` `DoorOpenError(f-string)`, `__init__.py:115-119` ConfigEntryAuthFailed/NotReady f-strings, `coordinator.py:928,930` — none carry translation keys. **User deferred 2026-08-28.** | 2026-08-28 | BL-040 (deferred) |
-| icon-translations | PASS | `icons.json` covers button (door/video_start/video_stop), camera, event. New 1.3+ entities rely on device-class default icons (connectivity, sound, timestamp, doorbell, lock) — no `_attr_icon` hardcoding anywhere (grep-verified). | 2026-08-28 | — |
-| reconfiguration-flow | PASS | `async_step_reconfigure` validates then `async_update_reload_and_abort`. Config-flow coverage 100%. | 2026-08-28 | — |
-| repair-issues | PASS | `repairs.py` `ConfirmRepairFlow` for `auth_failed`; issue raised on auth failure, cleared on reconnect. | 2026-08-28 | — |
-| stale-devices | N/A | Fixed topology (cross-link to `dynamic-devices`). | 2026-08-28 | — |
+| devices | PASS | All entities provide `DeviceInfo` via `ComelitEntity.device_info`; additional cameras use `via_device` (2027.8 deprecation deferred, see header). | 2026-12-22 | — |
+| diagnostics | PASS | `diagnostics.py` — config redacted via `async_redact_data`, topology, connection + video state. 100% covered. | 2026-12-22 | — |
+| discovery | PASS | DHCP discovery: `"dhcp": [{"hostname": "icona*"}, {"hostname": "*comelit*"}]`; `async_step_dhcp` sets MAC unique_id (canonical `DhcpServiceInfo` import, dep-sweep 2026-08-28). | 2026-12-22 | — |
+| discovery-update-info | PASS | DHCP re-discovery updates host via `_abort_if_unique_id_configured(updates={CONF_HOST: host})`; MAC unique_id stable across IP changes. | 2026-12-22 | — |
+| docs-data-update | PASS | `README.md` How it works, Data update mechanism table (VIP push, keepalive probe, registration refresh, health poll, disconnect callback); EN + IT. | 2026-12-22 | — |
+| docs-examples | PASS | **Restored on branch `docs/readme-en-it-and-audit-sweep-7` (BL-039 Done); holds once the PR is merged.** `README.md` Automation examples section: 4 worked automations (basic notification, notification with camera shortcut, Telegram photo that waits for a real snapshot frame, start video feed on ring) plus the Lovelace card YAML in Lovelace cards; EN + IT. Regressed in the 1.x README rewrites, user deferred 2026-08-28. | 2026-12-22 | BL-039 Done |
+| docs-known-limitations | PASS | `README.md` Known limitations (5 items: single video session, WiFi sleep, no cloud, fixed RTSP port 8557, door open timing); EN + IT. | 2026-12-22 | — |
+| docs-supported-devices | PASS | `README.md` Supported devices: 6701W and 6741W confirmed table + ICONA Bridge fingerprint for likely-compatible devices; EN + IT. | 2026-12-22 | — |
+| docs-supported-functions | PASS | `README.md` Entities table (all 7 platforms incl. locks, sensors, ringing/connectivity) + Lovelace cards; EN + IT. | 2026-12-22 | — |
+| docs-troubleshooting | PASS | `README.md` Troubleshooting: debug logging + common problems (cannot connect, auth failed, video, doorbell events, unavailable entities); EN + IT. | 2026-12-22 | — |
+| docs-use-cases | PASS | **Restored with docs-examples (BL-039 Done, effective on merge).** `README.md` Automation examples opens with the ring flow (passive video, Answer button) and walks through notify, open camera, photo in Telegram and start video; Lovelace cards covers the answer-station states and the HTTPS microphone table; EN + IT. | 2026-12-22 | BL-039 Done |
+| dynamic-devices | N/A | Fixed physical topology; UCFG fetched at setup + reconnect. | 2026-12-22 | — |
+| entity-category | PASS | DIAGNOSTIC on video start/stop buttons (button.py:100,129) and connectivity sensor (binary_sensor.py:48). Primary entities uncategorized (correct). | 2026-12-22 | — |
+| entity-device-class | PASS | DOORBELL on both event entities (event.py:63,96), CONNECTIVITY + SOUND binary sensors (binary_sensor.py:47,70), TIMESTAMP last-ring sensor (sensor.py:51). Ring-count uses `TOTAL_INCREASING` state class (no applicable device class). | 2026-12-22 | — |
+| entity-disabled-by-default | PASS | `entity_registry_enabled_default = False` on video start/stop buttons; primary entities enabled. | 2026-12-22 | — |
+| entity-translations | PASS | `_attr_translation_key` on every entity class in all 7 platforms (grep-verified); strings.json `entity` section covers button ×4 / camera / image / event / binary_sensor ×2 / lock / sensor ×2; en.json byte-identical mirror. | 2026-12-22 | — |
+| exception-translations | PARTIAL | strings.json `exceptions` section exists (`door_open_failed`, `video_call_failed`, `video_rtpc_not_received`) and is used at `door.py:63`, `video_call.py:449,555,955,1125` and `coordinator.py:1051` (`auth_failed`). **Gaps at 1.5.2:** `auth.py:34` `AuthenticationError(f-string)`, `door.py:101` `DoorOpenError(f-string)` (LOCKED file), `__init__.py:115,117,119` ConfigEntryAuthFailed/NotReady f-strings, `coordinator.py:1054` ConfigEntryAuthFailed message and bare `RuntimeError` at `coordinator.py:457,487,493,497,506,517`. **User deferred 2026-08-28.** | 2026-12-22 | BL-040 (deferred) |
+| icon-translations | PASS | `icons.json` covers button (door/video_start/video_stop), camera, event. New 1.3+ entities rely on device-class default icons (connectivity, sound, timestamp, doorbell, lock) — no `_attr_icon` hardcoding anywhere (grep-verified). | 2026-12-22 | — |
+| reconfiguration-flow | PASS | `async_step_reconfigure` validates then `async_update_reload_and_abort`. Config-flow coverage 100%. | 2026-12-22 | — |
+| repair-issues | PASS | `repairs.py` `ConfirmRepairFlow` for `auth_failed`; issue raised on auth failure, cleared on reconnect. | 2026-12-22 | — |
+| stale-devices | N/A | Fixed topology (cross-link to `dynamic-devices`). | 2026-12-22 | — |
 
 ## Platinum Rules
 
 | Rule | Status | Evidence (path:line / SHA) | Verified | Action (BL-NNN) |
 |---|---|---|---|---|
-| async-dependency | PASS | `aiohttp` async-native; `av` (PyAV) offloaded via `run_in_executor` in rtp_receiver.py; all internal I/O async. | 2026-08-28 | — |
-| inject-websession | PASS | `token.py` uses `async_get_clientsession(hass)`; coordinator's go2rtc registration calls also use `async_get_clientsession(self.hass)` (strict-typing/coverage pass, 2026-08-28). No standalone `ClientSession` anywhere. | 2026-08-28 | — |
-| strict-typing | PASS | `[tool.mypy] strict = true`; `py.typed` present; CI mypy job (mypy 2.1.0 with aiohttp/av/pytest-homeassistant stubs installed). **0 `type: ignore` comments** (12 eliminated in commit 3203686, incl. `config_entry: ComelitLocalConfigEntry` narrowing on the coordinator). | 2026-08-28 | — |
+| async-dependency | PASS | `aiohttp` async-native; `av` (PyAV) offloaded via `run_in_executor` in rtp_receiver.py; all internal I/O async. | 2026-12-22 | — |
+| inject-websession | PASS | `token.py:45` and `provisioning.py:145` use `async_get_clientsession(hass)`; config_flow passes `self.hass` to both. Standalone `aiohttp.ClientSession` remains only as the fallback branch when `hass is None` (`token.py:48`, `provisioning.py:147`), not reached from the integration. Coordinator go2rtc calls and camera use the shared session too. | 2026-12-22 | — |
+| strict-typing | PASS | `[tool.mypy] strict = true`; `py.typed` present; mypy strict clean on 33 source files (local run 2026-12-22); CI mypy job pins mypy 2.1.0. **0 `type: ignore` comments** (grep-verified). `ruff check` and `ruff format --check` clean (local ruff 0.17.8, CI pins 0.15.15). | 2026-12-22 | — |
 
 ---
 
@@ -152,7 +154,7 @@ Same row shape as the tier tables. Run in Sweeps 4a–4d. LOCKED-file findings (
 
 | Check | Status | Evidence (path:line / SHA) | Verified | Action (BL-NNN) |
 |---|---|---|---|---|
-| Every `asyncio.create_task` has a matching cancel on unload | PARTIAL | **Tracked tasks (cancel-on-stop verified):** `client.py:88` receive task → `task.cancel()` in `disconnect()`; coordinator keepalive → `_cancel_keepalive`; VIP listen loop → `self._task.cancel()`; RTSP server loops → `task.cancel()`; RTP receiver tasks → `task.cancel()`; `video_call.py` session tasks (LOCKED) tracked in instance vars. **Supervised fire-and-forget (BL-032 applied 2026-05-20 in Bundle A+B):** `button.py:81` (10s video-stop delay), `coordinator.py:448` (auto-restart on CALL_END), `coordinator.py:600` (reconnect refresh) all converted to `config_entry.async_create_background_task` — HA-supervised, named tasks; will be cancelled on entry unload. **One remaining untracked:** `video_call.py:521` bare `asyncio.create_task` (LOCKED — not modified). Low risk: `_run_answer_sequence` swallows exceptions and the task is short-lived. | 2026-05-21 | BL-032 (partial — LOCKED remainder) |
+| Every `asyncio.create_task` has a matching cancel on unload | PARTIAL | **Tracked tasks (cancel-on-stop verified):** `client.py:88` receive task → `task.cancel()` in `disconnect()`; coordinator keepalive → `_cancel_keepalive`; VIP listen loop → `self._task.cancel()`; RTSP server loops → `task.cancel()`; RTP receiver tasks → `task.cancel()`; `video_call.py` session tasks (LOCKED) tracked in instance vars. **Supervised fire-and-forget (BL-032 applied 2026-05-20 in Bundle A+B):** `button.py:81` (10s video-stop delay), `coordinator.py:448` (auto-restart on CALL_END), `coordinator.py:600` (reconnect refresh) all converted to `config_entry.async_create_background_task` — HA-supervised, named tasks; will be cancelled on entry unload. **One remaining untracked (re-checked 2026-12-22):** `video_call.py:521` bare `asyncio.create_task  # noqa: RUF006` (LOCKED, not modified); `coordinator.py:329` refresh task and `coordinator.py:882` keepalive task are tracked in instance variables. Low risk: `_run_answer_sequence` swallows exceptions and the task is short-lived. | 2026-05-21 | BL-032 (partial — LOCKED remainder) |
 | RTSP server stopped on `async_unload_entry` | PASS | Chain: `__init__.py:139` → `coordinator.async_shutdown()` (`coordinator.py:242`) → `coordinator.py:250-253` calls `self._rtsp_server.stop()` and clears the reference. `rtsp_server.py:216-223` `stop()` cancels tasks and closes server socket. | 2026-05-06 | — |
 | All UDP/TCP sockets closed on unload (RTP receiver, ICONA client) | PASS | TCP: `client.py:91-106` `disconnect()` cancels receive task and calls `self._writer.close()` + `await self._writer.wait_closed()`. UDP (RTP receiver): `rtp_receiver.py:589-602` `stop()` cancels keepalive + decode tasks and closes the `DatagramTransport`. Both invoked from `coordinator.async_shutdown()` via `async_stop_video()` → session.stop() (LOCKED) and `client.disconnect()` (`coordinator.py:256`). | 2026-05-06 | — |
 | `async_remove_entry` defined and clears persisted state if any | PASS | `__init__.py:143` `async_remove_entry` defined (BL-002 applied 2026-05-20 in Bundle A+B). Device-side push-channel unregistration is not possible (no protocol support), but the hook logs the removal and satisfies HA's lifecycle expectations. The push registration lapses naturally once keepalive probes stop. | 2026-05-21 | BL-002 Done |
@@ -186,7 +188,7 @@ ADR index pulled from `https://github.com/home-assistant/architecture/tree/maste
 | 0005 | Code Formatting | PASS | `validate.yml:24-33` runs `ruff check custom_components/` on every push and PR. | 2026-05-06 | — |
 | 0006 | Docker Images | N/A | HA core distribution decision; custom integrations are not affected. | 2026-05-06 | — |
 | 0007 | Integration Config YAML Structure | N/A | Integration is config-flow only; no YAML schema. | 2026-05-06 | — |
-| 0008 | Code Owners | PASS | `manifest.json:4` `"codeowners": ["@mnestrud"]`. | 2026-05-06 | — |
+| 0008 | Code Owners | PASS | `manifest.json` `"codeowners": ["@superkekko"]` and `.github/CODEOWNERS`. | 2026-12-22 | — |
 | 0009 | Translations 2.0 | PASS | All translation gaps closed (BL-025/026/027 applied 2026-05-20): entity-name translations via `_attr_translation_key` on all entities; `icons.json` for entity icons; `strings.json` `"exceptions"` section for error messages. `strings.json` + `translations/en.json` in sync. | 2026-05-21 | BL-025/026/027 Done |
 | 0010 | Integration Configuration | PASS | `manifest.json:5` `"config_flow": true`. Sole configuration mechanism is the UI flow at `config_flow.py:37`; no YAML configuration exists. | 2026-05-06 | — |
 | 0011 | Discovery Requires Unique ID | PASS | DHCP discovery flow at `config_flow.py:115` calls `await self.async_set_unique_id(mac)` — unique ID is the device MAC address (stable across IP changes, per ADR-0011 requirement). BL-030 applied 2026-05-20. | 2026-05-21 | BL-030 Done |
@@ -198,7 +200,7 @@ ADR index pulled from `https://github.com/home-assistant/architecture/tree/maste
 | 0017 | Hardware Screening OS | N/A | Core hardware decision. | 2026-05-06 | — |
 | 0018 | Supported Databases | N/A | Core database decision; integration uses no recorder-direct or DB code. | 2026-05-06 | — |
 | 0019 | GPIO | N/A | Integration does not use GPIO. | 2026-05-06 | — |
-| 0020 | Minimum Supported Python Version | PASS | `manifest.json` declares `"homeassistant": "2026.1.0"` (BL-033 applied 2026-05-20 in Phase 1); CI matrix trimmed to `["3.13"]` only — aligns with HA 2026.1's Python 3.13 requirement. | 2026-05-21 | BL-033 Done |
+| 0020 | Minimum Supported Python Version | PASS | Minimum HA `2026.2.3` declared in `hacs.json` (not in manifest.json); CI matrix is `["3.13"]` only, matching HA's Python 3.13 requirement. | 2026-12-22 | BL-033 Done |
 | 0021 | YAML Integration Configuration Deprecation Policy | N/A | Integration is config-flow only; no YAML schema to deprecate. | 2026-05-06 | — |
 | 0022 | Integration Quality Scale | PASS | This audit document IS the response to ADR-0022. The integration follows the quality-scale framework even though it does not yet meet any tier formally. CLAUDE.md declares the tier (Bronze, initial) and references this audit file. | 2026-05-06 | — |
 
@@ -206,20 +208,20 @@ ADR index pulled from `https://github.com/home-assistant/architecture/tree/maste
 
 | Check | Status | Evidence (path:line / SHA) | Verified | Action (BL-NNN) |
 |---|---|---|---|---|
-| `hacs.json` present and valid | PASS | `hacs.json` exists at repo root: `{"name": "Comelit Man", "render_readme": true}`. Minimal but valid for a single-integration custom repo. The hacs/action job in `validate.yml:8-15` runs on every push and would flag schema errors. | 2026-05-06 | — |
-| Repo topics include the HACS-required topics | PASS | Topics added 2026-05-20 (BL-035): `home-assistant`, `homeassistant`, `hacs`, `integration`, `comelit`, `doorbell`, `local-control`, `intercom`, `6701w` — verified via `gh repo view`. | 2026-05-21 | BL-035 Done |
-| GitHub releases used (semver, not zip uploads) | PASS | `v1.0.1` release created 2026-05-27 (Latest); `v1.0.0` retained as prior stable tag. Both created via `gh release create --target main`. `manifest.json` version matches latest release tag. | 2026-05-27 | BL-034 Done |
+| `hacs.json` present and valid | PASS | `hacs.json` at repo root: `name`, `filename` (`comelit_man.zip`), `render_readme: true`, `homeassistant: 2026.2.3`. The HACS validation job runs on every push and PR. | 2026-12-22 | — |
+| Repo topics include the HACS-required topics | PARTIAL | Topics on GitHub at 2026-12-21: `comelit`, `comelit-intercom`, `comelit-vedo`, `home-assistant`, `integration`. Missing vs the 2026-05-20 list: `hacs`, `homeassistant`. License detected as Apache-2.0. | 2026-12-22 | BL-046 |
+| GitHub releases used (semver, not zip uploads) | FAIL | On this fork the GitHub releases list was empty when queried (2026-12-21), so v1.5.2 is not released. `.github/workflows/release.yml` already packages `comelit_man.zip` when a release is published. The earlier v1.0.1 release lived in the upstream fork. | 2026-12-22 | BL-046 |
 | Brand registration in `home-assistant/brands` | FAIL — accepted | Verified absent (HTTP 404 on `home-assistant/brands/master/custom_integrations/comelit_man/icon.png`). **User decision 2026-05-06 (Sweep 1):** upstream PR is out of scope; local `brand/icon.png` accepted. Cross-link to `bronze:brands` row. | 2026-05-06 | (won't fix — see Sweep 1 amendment) |
-| No bundled zip in repo root | PASS | Glob `*.zip` against repo root returned no matches. | 2026-05-06 | — |
+| No bundled zip in repo root | PASS | No `*.zip` in the repo root (release.yml builds the zip in CI only). | 2026-12-22 | — |
 
 ### G — Automated checks coverage (Sweep 4c)
 
 | Check | Status | Evidence (path:line / SHA) | Verified | Action (BL-NNN) |
 |---|---|---|---|---|
-| hassfest job present in CI | PASS | `validate.yml:17-22` `hassfest` job runs `home-assistant/actions/hassfest@master` on every push and PR. | 2026-05-06 | — |
-| `hacs/action` validation job present in CI | PASS | `validate.yml:8-15` `HACS Validation` job runs `hacs/action@main` with `category: integration`. | 2026-05-06 | — |
-| ruff job present in CI | PASS | `validate.yml:24-33` `Ruff` job runs `ruff check custom_components/`. (Cross-link to ADR-0005.) | 2026-05-06 | — |
-| pytest matrix covers supported Python versions | PASS | CI matrix trimmed to `["3.13"]` (BL-033 applied 2026-05-20 in Phase 1). `manifest.json` declares `"homeassistant": "2026.1.0"` which mandates Python 3.13. All test files added to CI test list (BL-018 applied 2026-05-20 in Phase 1). | 2026-05-21 | BL-033 Done, BL-018 Done |
+| hassfest job present in CI | PASS | `validate.yml` `hassfest` job (`home-assistant/actions/hassfest@master`) on every push and PR; `codeql.yml` and `release.yml` also present. | 2026-12-22 | — |
+| `hacs/action` validation job present in CI | PASS | `validate.yml` `HACS Validation` job (`hacs/action@22.5.0`, `category: integration`). | 2026-12-22 | — |
+| ruff job present in CI | PASS | `validate.yml` `Ruff` job runs `ruff check custom_components/` and `ruff format --check custom_components/ tests/`; mypy runs in its own job. | 2026-12-22 | — |
+| pytest matrix covers supported Python versions | PASS | CI matrix `["3.13"]`; minimum HA `2026.2.3` in `hacs.json`. Test list in `validate.yml` includes every test file except `test_video_flow_integration.py` and `test_integration.py`. | 2026-12-22 | BL-033 Done, BL-018 Done |
 | Brands lint job (or manual check documented) | N/A | Brand registration is accepted-FAIL (out of scope per user decision 2026-05-06); a brands-lint CI step would only enforce the upstream PR which won't be filed. | 2026-05-06 | — |
 
 ### H — LOCKED-file boundary (Sweep 4d, read-only)
@@ -229,7 +231,7 @@ ADR index pulled from `https://github.com/home-assistant/architecture/tree/maste
 | Check | Status | Evidence (path:line / SHA) | Verified | Action (BL-NNN) |
 |---|---|---|---|---|
 | `door.py` audited read-only — findings filed as `Locked: YES` | PASS | **BL-036 applied 2026-05-20 (user approved).** `opened_channel = False` initialized before `try:` at `door.py:46` — NameError guard in place. All other findings resolved: BL-037 (CLAUDE.md drift) Done; BL-038 (auth-error reauth) Done. No outstanding LOCKED-file findings remaining. | 2026-05-20 | — |
-| `video_call.py` audited read-only — findings filed as `Locked: YES` | PASS — with notes | **859 lines.** Reflects a mature, protocol-faithful implementation: 11-step `start()`, separate `_ctpp_monitor_loop` with `0x1840`/`0x1860`/`0x1800` state machine, 9-step `_inline_reestablish` for CALL_END recovery without TCP reconnect, audio answer sequence, three independent counters (init_ts, call_ts, call_counter) with PCAP-verified increments (`_CTR_INCR_BYTE4`/`BYTE5`/`BOTH`). **Strengths:** every magic number has a `# PCAP-verified:` justification comment; `_ctpp_lock` correctly serialises counter mutation between CTPP monitor / door-during-video / answer sequence; `_cleanup` (line 517) cancels all tracked tasks with a 2 s timeout each (avoids the 30-40 s freeze on dead TCP observed on 3.14/aarch64); `VIDEO_CHANNEL_NAMES` enumeration prevents leaking channel registrations on cleanup. **Findings:** (1) **One untracked fire-and-forget task** — `video_call.py:521` `asyncio.create_task(self._run_answer_sequence(...))` is not assigned to any instance attribute, so `_cleanup()` cannot cancel it. The wrapping `_run_answer_sequence` already swallows exceptions, so failure mode is silent rather than crashing. Cross-link to BL-032 (filed in Sweep 4a). (2) **`_LOGGER.debug` UDPM token** at line 295 — ephemeral 16-bit stream identifier, not a secret (re-confirmed from Sweep 4a). (3) **Info-level logs** (lines 473, 500, 514, 825, 845, 854) all fire once per session in normal flow — appropriate level. (4) **Type hints** complete throughout; `"Channel"` forward-refs used at lines 124, 172, 583, 678. (5) **Tests** in CI: `tests/test_video_call.py` and `tests/test_video_signaling.py` per `validate.yml:55-57`. The 9-step `_inline_reestablish` path is the highest-risk untested branch — out-of-scope for this read-only sweep, but flagged for BL-023 test-coverage planning. | 2026-05-06 | BL-032 (already filed — covers video_call.py:521); audit observation only — no LOCKED edits proposed |
+| `video_call.py` audited read-only — findings filed as `Locked: YES` | PASS — with notes | **1271 lines at 2026-12-22 (859 when audited in Sweep 4d; not re-read end-to-end in Sweep 7).** Reflects a mature, protocol-faithful implementation: 11-step `start()`, separate `_ctpp_monitor_loop` with `0x1840`/`0x1860`/`0x1800` state machine, 9-step `_inline_reestablish` for CALL_END recovery without TCP reconnect, audio answer sequence, three independent counters (init_ts, call_ts, call_counter) with PCAP-verified increments (`_CTR_INCR_BYTE4`/`BYTE5`/`BOTH`). **Strengths:** every magic number has a `# PCAP-verified:` justification comment; `_ctpp_lock` correctly serialises counter mutation between CTPP monitor / door-during-video / answer sequence; `_cleanup` (line 517) cancels all tracked tasks with a 2 s timeout each (avoids the 30-40 s freeze on dead TCP observed on 3.14/aarch64); `VIDEO_CHANNEL_NAMES` enumeration prevents leaking channel registrations on cleanup. **Findings:** (1) **One untracked fire-and-forget task** — `video_call.py:521` `asyncio.create_task(self._run_answer_sequence(...))` is not assigned to any instance attribute, so `_cleanup()` cannot cancel it. The wrapping `_run_answer_sequence` already swallows exceptions, so failure mode is silent rather than crashing. Cross-link to BL-032 (filed in Sweep 4a). (2) **`_LOGGER.debug` UDPM token** at line 295 — ephemeral 16-bit stream identifier, not a secret (re-confirmed from Sweep 4a). (3) **Info-level logs** (lines 473, 500, 514, 825, 845, 854) all fire once per session in normal flow — appropriate level. (4) **Type hints** complete throughout; `"Channel"` forward-refs used at lines 124, 172, 583, 678. (5) **Tests** in CI: `tests/test_video_call.py` and `tests/test_video_signaling.py` per `validate.yml:55-57`. The 9-step `_inline_reestablish` path is the highest-risk untested branch — out-of-scope for this read-only sweep, but flagged for BL-023 test-coverage planning. | 2026-05-06 | BL-032 (already filed — covers video_call.py:521); audit observation only — no LOCKED edits proposed |
 
 ---
 
@@ -315,6 +317,8 @@ Live source: `memory/comelit_man_backlog.md`. This snapshot is rebuilt at the en
 
 **As of 2026-08-28 (Sweep 6):** all Sweep-5 active items closed by the 1.x fix bundles. New items: **BL-039** restore automation examples/use-cases to README (Gold docs-examples + docs-use-cases FAIL — user deferred); **BL-040** add translation keys to remaining raise sites `auth.py:34`, `door.py:101`, `__init__.py:115-119`, `coordinator.py:928,930` (Gold exception-translations PARTIAL — user deferred); **BL-041** raise CI `--cov-fail-under` from 83 to 95+ (hygiene, optional); **BL-042** `via_device` → `via_device_id` migration in camera.py before HA 2027.8 (deferred, needs device id at construction). BL-014 (brands) closed — local brand images now pass.
 
+**As of 2026-12-22 (Sweep 7):** BL-039 Done (README Automation examples restored, effective on merge). Still open: BL-040 (exception translation keys, user-deferred), BL-041 (raise CI cov gate; measured coverage is now 99.9%), BL-042 (`via_device_id` before HA 2027.8). New: **BL-043** cover 4 statements in `coordinator.py` (326, 357, 800, 868); **BL-044** `manifest.json` documentation/issue_tracker URLs point to `comelit-man-updated`; **BL-045** CLAUDE.md drift (paths, repo URL, min HA, tier and coverage claims, local-test advice); **BL-046** publish a v1.5.2 GitHub release and add the missing `hacs`/`homeassistant` topics.
+
 ---
 
 ## BL-023 Step 2 — rtsp_server.py Coverage Checklist
@@ -355,6 +359,7 @@ Covering all 280 RTSP statements leaves only 55 missed (98%) — well clear of t
 
 | Date | Sweep | Change |
 |---|---|---|
+| 2026-12-22 | 7 | **Full re-sweep at v1.5.2.** Tier rows re-verified by grep, CI-equivalent test run (Python 3.13.18, pytest-homeassistant-custom-component 0.13.316: 1079 passed / 9 skipped / 2 socket-blocked video-flow tests, coverage combined with a plugin-less run to 4123/4127 = 99.9%), ruff and mypy strict; line-number anchors in README rows replaced by section names; every tier Verified date refreshed (code-line anchors in the other rows were re-checked by grep and tests but not all re-derived one by one). README rewritten (EN default + `README.it.md`, brand icon in the header) restoring the Automation examples section: Gold `docs-examples` + `docs-use-cases` FAIL→PASS on merge (BL-039 Done). `exception-translations` still PARTIAL (anchors refreshed, BL-040 deferred) so Gold stays NOT MET. `integration-owner` and Beyond-E ADR-0008 updated to @superkekko; ADR-0020 and G pytest rows now cite `hacs.json` 2026.2.3. Findings: coverage 100%→99.9% (BL-043), manifest URLs (BL-044), CLAUDE.md drift (BL-045), no v1.5.2 release and 2 missing topics (BL-046). No source files modified. |
 | 2026-08-28 | 6 | **Full re-sweep at v1.5.0.** All 52 tier rules re-verified; every Verified date refreshed to 2026-08-28; freshness baseline moved to 1.5.x. Coverage restored to 100% (4014/4014 stmts, 1064 tests; commits 021e2fd, e55c7d0) after the 1.3–1.5 cherry-pick code opened gaps; strict typing hardened to 0 `type: ignore` (3203686). Bronze `brands` FAIL→PASS (Core 2026.3 local brand images) — **Bronze now cleanly MET**, BL-014 closed. Gold regressions found: `docs-examples` + `docs-use-cases` PASS→FAIL (automation YAML lost in README rewrites; BL-039), `exception-translations` PASS→PARTIAL (untranslated raise sites in auth.py/door.py/__init__.py/coordinator.py; BL-040) — all three **user-deferred 2026-08-28**; **Gold NOT MET** at 1.5.0. New BL-041 (optional): raise CI cov gate from 83 to 95+. Beyond-scale spot-checked only: B bare-task line moved 483→521 (`# noqa: RUF006`). Evidence anchors now prefer function names over line numbers where practical. Also 2026-08-28: MCP mechanism removed from the project (user decision) — all live-HA interaction via REST API with `~/.ha-token`. |
 | 2026-05-06 | 0 | Skeleton created. Rule list pulled from HA quality-scale checklist; all rows `UNVERIFIED`; dashboard zeros; backlog seeded with BL-001..BL-016 in `Triage pending`. No source files modified. |
 | 2026-05-06 | 1 | Bronze tier audited end-to-end. 12 PASS / 3 FAIL / 1 PARTIAL / 2 N/A → tier `NOT YET`. New backlog items BL-017 (README removal section), BL-018 (test_ha_component.py broken imports + missing CI inclusion), BL-019 *merged into BL-014* (brands registration is part of HACS hygiene), BL-020 (entity.py shared base). BL-002 re-scoped — Bronze docs-removal split out as BL-017; BL-002 stays as `beyond:B` lifecycle. BL-014 promoted from `gate:none` to `gate:bronze` because brand registration is required by Bronze. No source files modified. |
