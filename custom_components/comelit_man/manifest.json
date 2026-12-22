@@ -18,10 +18,10 @@
       "hostname": "*comelit*"
     }
   ],
-  "documentation": "https://github.com/superkekko/comelit-man-updated",
+  "documentation": "https://github.com/superkekko/Comelit-intercom-HomeAssistant",
   "integration_type": "device",
   "iot_class": "local_push",
-  "issue_tracker": "https://github.com/superkekko/comelit-man-updated/issues",
+  "issue_tracker": "https://github.com/superkekko/Comelit-intercom-HomeAssistant/issues",
   "requirements": [
     "aiohttp>=3.9,<4",
     "av>=12.0.0"

@@ -333,6 +333,7 @@ class FakeComelitDevice:
 
 
 @pytest.mark.asyncio
+@pytest.mark.usefixtures("socket_enabled")
 async def test_video_flow_start_renewal_stop():
     """Full video flow: start → CALL_END → inline re-establishment → stop.
 
@@ -398,6 +399,7 @@ async def test_video_flow_start_renewal_stop():
 
 
 @pytest.mark.asyncio
+@pytest.mark.usefixtures("socket_enabled")
 async def test_video_flow_session_stops_cleanly_without_renewal():
     """Session can be stopped before any CALL_END arrives."""
     device = FakeComelitDevice()

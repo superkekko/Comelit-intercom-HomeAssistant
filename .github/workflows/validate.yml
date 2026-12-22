@@ -59,36 +59,11 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Install dependencies
         run: pip install pytest pytest-asyncio aiohttp av pytest-homeassistant-custom-component pytest-cov pyturbojpeg
-      - name: Run unit tests
+      - name: Run tests
         run: |
-          PYTHONPATH=. pytest \
-            tests/test_protocol.py \
-            tests/test_client.py \
-            tests/test_rtp_receiver.py \
-            tests/test_rtsp_server.py \
-            tests/test_token.py \
-            tests/test_video_call.py \
-            tests/test_video_signaling.py \
-            tests/test_ctpp.py \
-            tests/test_door.py \
-            tests/test_camera.py \
-            tests/test_coordinator.py \
-            tests/test_vip_listener.py \
-            tests/test_event_entity.py \
-            tests/test_button.py \
-            tests/test_push.py \
-            tests/test_ha_component.py \
-            tests/test_auth.py \
-            tests/test_camera_utils.py \
-            tests/test_config_reader.py \
-            tests/test_models_exceptions.py \
-            tests/test_diagnostics_repairs.py \
-            tests/test_config_flow_extra.py \
-            tests/test_channels.py \
-            tests/test_coverage_extras.py \
-            tests/test_door_flow.py \
+          PYTHONPATH=. pytest tests/ \
             --cov=custom_components/comelit_man \
             --cov-report=term-missing \
             --cov-report=xml \
-            --cov-fail-under=83 \
+            --cov-fail-under=99 \
             -v
