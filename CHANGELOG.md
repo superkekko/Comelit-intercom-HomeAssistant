@@ -11,6 +11,9 @@
 ### Maintenance
 
 - New `snapshot.py` module with tests; image entity updates on snapshot changes instead of on ring events
+- README rewritten: English by default, Italian translation in `README.it.md`, brand icon, restored automation examples
+- CI now runs the whole `tests/` directory (six test files were missing from the explicit list) and the coverage gate is raised from 83% to 99%; coverage is back at 100% (4127/4127 statements, 1085 tests)
+- `manifest.json` documentation and issue tracker URLs point to this repository
 
 ## 1.5.1
 

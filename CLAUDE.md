@@ -4,8 +4,8 @@
 
 Run ALL of these before responding to any user message.
 
-1. `git -C /home/ataraxia/code/comelit-man status`
-2. `git -C /home/ataraxia/code/comelit-man log --oneline -5`
+1. `git status` (from the repository root)
+2. `git log --oneline -5`
 3. Read `custom_components/comelit_man/manifest.json` → note version
 4. Read memory file `memory/comelit_man_audit.md` → note (a) quality tier, (b) `Last full sweep` date, (c) `**Stale rows:**` count from the summary block at the top.
 
@@ -23,7 +23,7 @@ This checklist is not optional. "Resume directly" does not skip it.
 
 ## Overview
 
-Home Assistant custom component for the **Comelit 6701W** WiFi video intercom. Communicates entirely locally via the **ICONA Bridge TCP protocol** on port 64100 — no cloud dependency. Fork of [antoiba86/hass-comelit-intercom-local](https://github.com/antoiba86/hass-comelit-intercom-local).
+Home Assistant custom component for the **Comelit 6701W / 6741W** WiFi video intercom. Communicates entirely locally via the **ICONA Bridge TCP protocol** on port 64100 — no cloud dependency. This repository ([superkekko/Comelit-intercom-HomeAssistant](https://github.com/superkekko/Comelit-intercom-HomeAssistant)) is a fork of [mnestrud/comelit-man](https://github.com/mnestrud/comelit-man), itself a fork of [antoiba86/hass-comelit-intercom-local](https://github.com/antoiba86/hass-comelit-intercom-local).
 
 ---
 
@@ -51,24 +51,23 @@ Home Assistant custom component for the **Comelit 6701W** WiFi video intercom. C
 | `tests/conftest.py` | Shared fixtures |
 | `tests/test_*.py` | One file per source module |
 | `.github/workflows/validate.yml` | CI: HACS, hassfest, ruff check+format, mypy, pytest |
+| `README.md` / `README.it.md` | User docs, English (default) and Italian; keep both in sync |
 
-Platforms: `BINARY_SENSOR, BUTTON, CAMERA, EVENT, IMAGE, LOCK, SENSOR` | Min HA: `2026.1.0` | Repo: `https://github.com/mnestrud/comelit-man`
+Platforms: `BINARY_SENSOR, BUTTON, CAMERA, EVENT, IMAGE, LOCK, SENSOR` | Min HA: `2026.2.3` (declared in `hacs.json`) | Repo: `https://github.com/superkekko/Comelit-intercom-HomeAssistant`
 
 ---
 
 ## Running Tests Locally
 
-**Working directory: `/home/ataraxia/code/comelit-man`**
+Run from the repository root (Python 3.13).
 
 ```bash
-# First time — create venv
-uv venv .venv
-uv pip install -p .venv/bin/python pytest pytest-asyncio aiohttp av pytest-cov pyturbojpeg homeassistant freezegun syrupy pytest-aiohttp
+# First time — create venv (same test dependencies as CI)
+uv venv .venv --python 3.13
+uv pip install -p .venv/bin/python pytest pytest-asyncio aiohttp av pytest-cov pyturbojpeg pytest-homeassistant-custom-component==0.13.316
 ```
 
-⚠️ Do NOT install `pytest-homeassistant-custom-component` — its bundled pytest-socket plugin
-blocks socket creation and fails the two `test_video_flow_integration.py` tests (verified
-2026-08-11). Install `homeassistant` directly instead, as above.
+The suite relies on fixtures from `pytest-homeassistant-custom-component` (`socket_enabled`, a per-test event loop). Without it about 24 tests fail or error. Tests that open real sockets (RTSP server lifecycle, `test_video_flow_integration.py`) request the `socket_enabled` fixture. Last verified 2026-12-22 (Sweep 7): 1085 passed, 9 skipped, 100% coverage (4127/4127 statements).
 
 ```bash
 # All tests
@@ -83,7 +82,7 @@ blocks socket creation and fails the two `test_video_flow_integration.py` tests 
 
 Integration tests (real device required):
 ```bash
-COMELIT_HOST=192.168.113.12 COMELIT_TOKEN=<token> .venv/bin/pytest tests/test_integration.py -v -s
+COMELIT_HOST=<device-ip> COMELIT_TOKEN=<token> .venv/bin/pytest tests/test_integration.py -v -s
 ```
 
 ---
@@ -101,6 +100,7 @@ COMELIT_HOST=192.168.113.12 COMELIT_TOKEN=<token> .venv/bin/pytest tests/test_in
 - **`dev`** — all development. Never commit directly to main.
 - **`main`** — merged from dev via PR only; always tagged with a release.
 - Feature branches: from dev, PR back to dev.
+- **Note (2026-12-22):** this fork currently has only `main` on GitHub. Until a `dev` branch exists, feature branches start from `main` and PRs target `main`.
 
 **PR checklist before merging dev → main:**
 - [ ] All CI checks pass (validate workflow)
@@ -114,7 +114,7 @@ COMELIT_HOST=192.168.113.12 COMELIT_TOKEN=<token> .venv/bin/pytest tests/test_in
 
 | Workflow | Trigger | What it checks |
 |----------|---------|----------------|
-| `validate.yml` | Every push + PR | HACS → hassfest → ruff check (E,F,I,UP,B,SIM,ASYNC,LOG,RUF,TC,PERF,C90,S) → ruff format --check → mypy → pytest |
+| `validate.yml` | Every push + PR | HACS → hassfest → ruff check (E,F,I,UP,B,SIM,ASYNC,LOG,RUF,TC,PERF,C90,S) → ruff format --check → mypy → pytest on all of `tests/` (coverage gate 99%) |
 
 ---
 
@@ -122,13 +122,15 @@ COMELIT_HOST=192.168.113.12 COMELIT_TOKEN=<token> .venv/bin/pytest tests/test_in
 
 **Source of truth: git repo. Test target: live HA via the /mnt/ha-config mount. Two separate steps.**
 
+(The mount path, HA host `192.168.113.x` and token file below are the upstream author's setup. Adjust them to your own Home Assistant.)
+
 ### Step 1 — Edit and test locally
-1. Edit files in `/home/ataraxia/code/comelit-man/custom_components/comelit_man/`
+1. Edit files in `custom_components/comelit_man/`
 2. Run `pytest tests/ --tb=short` to catch regressions
 
 ### Step 2 — Deploy to live HA for integration testing
 ```bash
-rsync -a --delete /home/ataraxia/code/comelit-man/custom_components/comelit_man/ /mnt/ha-config/custom_components/comelit_man/
+rsync -a --delete custom_components/comelit_man/ /mnt/ha-config/custom_components/comelit_man/
 ```
 - **Python changes** (any `.py` file): full HA restart required — `curl -s -X POST -H "Authorization: Bearer $(cat ~/.ha-token)" http://192.168.113.3:8123/api/services/homeassistant/restart`; do NOT poll after, tell user to confirm when ready
 - **Non-Python changes** (strings.json, translations): reload only — `curl -s -X POST -H "Authorization: Bearer $(cat ~/.ha-token)" http://192.168.113.3:8123/api/services/homeassistant/reload_core_config`
@@ -159,16 +161,16 @@ git push origin dev
 
 ## Quality Scale
 
-**Tier status (v1.5.0, Sweep 6 — 2026-08-28):**
-- Bronze — **MET** (`brands` now PASS: local brand images per Core 2026.3)
-- Silver — **MET** (100% coverage: 4014/4014 stmts, 1064 tests, all 32 files)
-- Gold — **NOT MET** (16/21 PASS; `docs-examples` + `docs-use-cases` FAIL — automation examples lost in README rewrites; `exception-translations` PARTIAL — untranslated raise sites; all three user-deferred 2026-08-28, BL-039/BL-040)
+**Tier status (v1.5.2, Sweep 7 — 2026-12-22):**
+- Bronze — **MET**
+- Silver — **MET** (100% coverage: 4127/4127 stmts, 1085 tests passed / 9 skipped, all 33 files)
+- Gold — **NOT MET** (18/21 PASS; only `exception-translations` is PARTIAL — untranslated raise sites, including LOCKED `door.py`; user-deferred, BL-040). `docs-examples` + `docs-use-cases` are PASS again since the README rewrite (BL-039)
 - Platinum — **MET** (0 `type: ignore`, mypy strict clean)
 
 Full audit checklist: `memory/comelit_man_audit.md`
 Quality scale rules: https://developers.home-assistant.io/docs/core/integration-quality-scale/rules
 
-Remaining quality-scale work (all user-deferred): BL-039 restore automation examples/use-cases to README; BL-040 add translation keys to remaining raise sites; BL-041 raise CI cov gate 83→95+. Coverage is 100% across all files.
+Remaining quality-scale work: BL-040 add translation keys to the remaining raise sites (user-deferred, touches LOCKED `door.py`); BL-042 `via_device_id` migration in `camera.py` before HA 2027.8. Coverage is 100% across all files.
 
 ---
 
@@ -249,6 +251,8 @@ Three code paths selected automatically by `coordinator.async_open_door`:
 ---
 
 ## Testing Device
+
+(The upstream author's device. Replace with your own host and credentials.)
 
 - Host: `192.168.113.12`, HTTP port: `8080`, ICONA port: `64100`
 - Credentials: `admin` / `comelit`, token in `.env` (COMELIT_TOKEN)

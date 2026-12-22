@@ -1977,6 +1977,51 @@ class TestRingSnapshotAndRefresh:
         first.cancel()
 
     @pytest.mark.asyncio
+    async def test_start_refresh_disabled_when_interval_is_zero(self):
+        coord = _make_coordinator()
+        with patch("custom_components.comelit_man.coordinator.VIP_REFRESH_INTERVAL", 0):
+            coord._start_refresh()
+        assert coord._refresh_task is None
+
+    @pytest.mark.asyncio
+    async def test_refresh_aborts_if_video_session_appears_before_lock(self):
+        """A ring that starts a video session while we wait for the lock wins."""
+        coord = _make_coordinator(with_client=True)
+        coord._reconnect = AsyncMock()
+
+        class _SessionAppearsOnEnter:
+            def locked(self) -> bool:
+                return False
+
+            async def __aenter__(self) -> None:
+                coord._video_session = MagicMock()
+
+            async def __aexit__(self, *exc: object) -> bool:
+                return False
+
+        coord._video_start_lock = _SessionAppearsOnEnter()
+        await coord._refresh_registration()
+        coord._reconnect.assert_not_awaited()
+
+    @pytest.mark.asyncio
+    async def test_capture_ring_snapshot_swallows_cancellation(self):
+        coord = _make_coordinator()
+        session = MagicMock()
+
+        async def cancelled(get_frame, is_active, on_best):
+            raise asyncio.CancelledError
+
+        with patch("custom_components.comelit_man.coordinator.capture_best_frame", cancelled):
+            await coord._capture_ring_snapshot(session)  # must return, not raise
+        assert coord._last_ring_snapshot is None
+
+    def test_last_ring_snapshot_property(self):
+        coord = _make_coordinator()
+        assert coord.last_ring_snapshot is None
+        coord._last_ring_snapshot = b"jpeg"
+        assert coord.last_ring_snapshot == b"jpeg"
+
+    @pytest.mark.asyncio
     async def test_reconnect_is_serialized(self):
         coord = _make_coordinator()
         coord._reconnect_lock = asyncio.Lock()
